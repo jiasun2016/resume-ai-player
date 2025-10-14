@@ -4,6 +4,8 @@ interface Resume {
     jobTitle?: string;
     imagePath: string;
     resumePath: string;
+    puterImagePath?: string;
+    jobDescription?: string;
     feedback: Feedback;
 }
 

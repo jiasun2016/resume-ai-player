@@ -23,7 +23,7 @@ export default function Upload() {
 
         setStatusText('Converting to image...');
         const imageFile = await convertPdfToImage(file);
-        if(!imageFile?.file) {
+        if(!imageFile?.file || !imageFile.imageUrl) {
             const errorMessage = imageFile?.error || 'Failed to convert PDF to image';
             console.error('PDF conversion error:', errorMessage);
             return setStatusText(`Error: ${errorMessage}`);
@@ -38,7 +38,8 @@ export default function Upload() {
         const data = {
             id: uuid,
             resumePath: uploadedFile.path,
-            imagePath: uploadedImage.path,
+            imagePath: imageFile.imageUrl, // Use blob URL instead of Puter path
+            puterImagePath: uploadedImage.path, // Keep Puter path for file management
             companyName, jobTitle, jobDescription,
             feedback: '',
         }
