@@ -21,6 +21,16 @@ export default function Upload() {
         console.log('Upload result:', uploadedFile);
         if(!uploadedFile) return setStatusText('Error: Failed to upload file');
 
+        // Debug: Log all properties of uploadedFile to understand its structure
+        console.log('UploadedFile properties:', {
+            name: uploadedFile.name,
+            path: uploadedFile.path,
+            id: uploadedFile.id,
+            uid: uploadedFile.uid,
+            is_dir: uploadedFile.is_dir,
+            size: uploadedFile.size
+        });
+        console.log('UploadedFile full details:', JSON.stringify(uploadedFile, null, 2));
         setStatusText('Converting to image...');
         const imageFile = await convertPdfToImage(file);
         if(!imageFile?.file || !imageFile.imageUrl) {
@@ -38,11 +48,12 @@ export default function Upload() {
         const data = {
             id: uuid,
             resumePath: uploadedFile.path,
-            imagePath: imageFile.imageUrl, // Use blob URL instead of Puter path
-            puterImagePath: uploadedImage.path, // Keep Puter path for file management
+            imagePath: uploadedImage.path, // Use Puter file path, not blob URL
             companyName, jobTitle, jobDescription,
             feedback: '',
         }
+
+
         await kv.set(`resume:${uuid}`, JSON.stringify(data));
 
         setStatusText('Analyzing...');
@@ -59,24 +70,22 @@ export default function Upload() {
         } catch (error) {
             const errorMessage = error instanceof Error ? error.message : 'AI analysis failed';
             console.error('Feedback API error:', error);
-            return setStatusText(`Analyzing failed due to: ${errorMessage}`);
+            setIsProcessing(true);
+            return setStatusText(`Analyzing failed due to Error:  ${errorMessage}`);
         }
-
         console.log('Feedback result:', feedback);
         if (!feedback) {
             console.error('Feedback returned undefined/null');
             return setStatusText('Error: Failed to analyze resume');
         }
+        // Handle feedback content format consistently with ai-resume-analyzer
+        const feedbackText = typeof feedback.message.content === 'string'
+            ? feedback.message.content
+            : feedback.message.content[0].text;
 
-        const feedbackContent = feedback.message.content;
-
-        // The feedback is already in the correct format from our API
-        data.feedback = typeof feedbackContent === 'string'
-            ? JSON.parse(feedbackContent)
-            : feedbackContent;
+        data.feedback = JSON.parse(feedbackText);
         await kv.set(`resume:${uuid}`, JSON.stringify(data));
         setStatusText('Analysis complete, redirecting...');
-        console.log(data);
         navigate(`/resume/${uuid}`);
     }
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -112,7 +121,6 @@ export default function Upload() {
 
   return (
     <main className="bg-[url('/images/bg-main.svg')] bg-cover">
-
       <Navbar />
       <div className="main-section">
         <div className="page-heading py-16">
@@ -124,7 +132,9 @@ export default function Upload() {
             {isProcessing ? (
               <>
                 <h2>{statusText}</h2>
-                <img src="/images/resume-scan.gif" className="w-full" />
+                {statusText.includes('Error:') ? null : (
+                  <img src="/images/resume-scan.gif" className="w-full" />
+                )}
               </>
             ) : (
               <h2>Drop your resume for an ATS score and improvement tips</h2>

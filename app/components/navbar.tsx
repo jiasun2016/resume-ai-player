@@ -1,14 +1,24 @@
-import {Link} from "react-router";
+import {Link, useLocation} from "react-router";
 
 const Navbar = () => {
+    const location = useLocation();
+
+    const handleUploadClick = () => {
+        // Always navigate to /upload to reset all state
+        window.location.href = '/upload';
+    };
+
     return (
         <nav className="navbar">
             <Link to="/">
                 <p className="text-2xl font-bold text-gradient">RESUMIND</p>
             </Link>
-            <Link to="/upload" className="primary-button w-fit">
+            <button
+                onClick={handleUploadClick}
+                className="primary-button w-fit"
+            >
                 Upload Resume
-            </Link>
+            </button>
         </nav>
     )
 }

@@ -316,147 +316,99 @@ export const usePuterStore = create<PuterStore>((set, get) => {
         testMode?: boolean,
         options?: PuterChatOptions
     ) => {
-        try {
-            console.log('Free AI chat called with prompt:', typeof prompt === 'string' ? prompt.substring(0, 100) + '...' : 'ChatMessage[]');
-
-            // Use free AI API instead of Puter.js
-            const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    messages: typeof prompt === 'string'
-                        ? [{ role: 'user', content: prompt }]
-                        : prompt,
-                    model: options?.model || 'gpt-3.5-turbo',
-                    max_tokens: options?.max_tokens || 1000,
-                    temperature: options?.temperature || 0.7,
-                }),
-            });
-
-            if (!response.ok) {
-                throw new Error(`AI API error: ${response.status}`);
-            }
-
-            const data = await response.json();
-            console.log('Free AI chat response received');
-
-            // Convert to expected format
-            return {
-                index: 0,
-                message: {
-                    role: 'assistant',
-                    content: data.content || data.message?.content || 'No response content',
-                    refusal: null,
-                    annotations: [],
-                },
-                logprobs: null,
-                finish_reason: 'stop',
-                usage: [{
-                    type: 'tokens',
-                    model: options?.model || 'gpt-3.5-turbo',
-                    amount: data.usage?.total_tokens || 0,
-                    cost: 0,
-                }],
-                via_ai_chat_service: true,
-            } as AIResponse;
-        } catch (err) {
-            const msg = err instanceof Error ? err.message : "Free AI chat failed";
-            console.error('Free AI chat error:', err);
-            setError(msg);
+        const puter = getPuter();
+        if (!puter) {
+            setError("Puter.js not available");
             return;
         }
+        // return puter.ai.chat(prompt, imageURL, testMode, options);
+        return puter.ai.chat(prompt, imageURL, testMode, options) as Promise<
+            AIResponse | undefined
+        >;
     };
 
     const feedback = async (path: string, message: string) => {
-        try {
-            console.log('Free AI feedback called with path:', path, 'message length:', message.length);
-
-            // For uploaded files, we need to read the file content and send it with the message
-            let fileContent = '';
-            let fileName = 'resume';
-
-            if (path && path !== '.' && path !== '') {
-                try {
-                    console.log('Attempting to read uploaded file for feedback');
-                    // Use Puter.js file system to read the file
-                    const puter = getPuter();
-                    if (puter) {
-                        const fileBlob = await puter.fs.read(path);
-                        fileContent = await fileBlob.text();
-                        fileName = path.split('/').pop() || 'resume';
-                        console.log('Successfully read file for feedback:', fileName, 'size:', fileContent.length);
-                    } else {
-                        console.warn('Puter.js not available for file reading');
-                        fileContent = `[File: ${path}]`;
-                    }
-                } catch (readError) {
-                    console.warn('Could not read file for feedback, using path only:', readError);
-                    fileContent = `[File: ${path}]`;
-                }
-            }
-
-            // Use free AI API for feedback analysis with the prepared instructions
-            const promptContent = `RESUME CONTENT:
-${fileContent}
-
-${message}
-
-Return the analysis as a JSON object, without any other text and without backticks.
-Do not include any other text or comments.`;
-
-            console.log('Sending feedback prompt to API, length:', promptContent.length);
-            console.log('Prompt preview (first 300 chars):', promptContent.substring(0, 300));
-
-            const response = await fetch('/api/chat', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    messages: [{
-                        role: 'user',
-                        content: promptContent
-                    }],
-                    model: 'gpt-3.5-turbo',
-                    max_tokens: 2000,
-                    temperature: 0.7,
-                }),
-            });
-
-            if (!response.ok) {
-                throw new Error(`AI API error: ${response.status}`);
-            }
-
-            const data = await response.json();
-            console.log('Free AI feedback response received');
-
-            // Convert to expected format
-            return {
-                index: 0,
-                message: {
-                    role: 'assistant',
-                    content: data.content,
-                    refusal: null,
-                    annotations: [],
-                },
-                logprobs: null,
-                finish_reason: 'stop',
-                usage: [{
-                    type: 'tokens',
-                    model: 'gpt-3.5-turbo',
-                    amount: data.usage?.total_tokens || 0,
-                    cost: 0,
-                }],
-                via_ai_chat_service: true,
-            } as AIResponse;
-        } catch (err) {
-            const msg = err instanceof Error ? err.message : "Free AI feedback failed";
-            console.error('Free AI feedback error:', err);
-            setError(msg);
+        const puter = getPuter();
+        if (!puter) {
+            setError("Puter.js not available");
             return;
         }
+
+        // Try the most basic models that should definitely exist
+        const models = [
+            "claude-3-7-sonnet",
+            "claude-3-5-sonnet",
+            "claude-3-5-haiku",
+            "gpt-4o",
+            "gpt-4"
+        ];
+
+
+        for (const model of models) {
+            try {
+                console.log(`Trying model: ${model}`);
+                const result = await puter.ai.chat(
+                    [
+                        {
+                            role: "user",
+                            content: [
+                                {
+                                    type: "file",
+                                    puter_path: path,
+                                },
+                                {
+                                    type: "text",
+                                    text: message,
+                                },
+                            ],
+                        },
+                    ],
+                    { model }
+                ) as Promise<AIResponse | undefined>;
+
+                if (result) {
+                    console.log(`Successfully used model: ${model}`);
+                    console.log('Raw AI response:', result);
+                    return result;
+                }
+            } catch (error) {
+                console.warn(`Model ${model} failed:`, error);
+                // Continue to next model
+            }
+        }
+
+        // If all specified models fail, try without specifying a model (use Puter's default)
+        try {
+            console.log('Trying without specifying a model (using Puter default)');
+            const result = await puter.ai.chat(
+                [
+                    {
+                        role: "user",
+                        content: [
+                            {
+                                type: "file",
+                                puter_path: path,
+                            },
+                            {
+                                type: "text",
+                                text: message,
+                            },
+                        ],
+                    },
+                ]
+            ) as Promise<AIResponse | undefined>;
+
+            if (result) {
+                console.log('Successfully used default model');
+                console.log('Raw AI response:', result);
+                return result;
+            }
+        } catch (error) {
+            console.warn('Default model also failed:', error);
+        }
+
+        // If all models fail, throw an error
+        throw new Error("All AI models failed to respond");
     };
 
     const img2txt = async (image: string | File | Blob, testMode?: boolean) => {

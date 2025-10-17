@@ -1,15 +1,14 @@
-interface Resume {
+// Use identical types to ai-resume-analyzer for consistency
+export interface Resume {
     id: string;
     companyName?: string;
     jobTitle?: string;
     imagePath: string;
     resumePath: string;
-    puterImagePath?: string;
-    jobDescription?: string;
     feedback: Feedback;
 }
 
-interface Feedback {
+export interface Feedback {
     overallScore: number;
     ATS: {
         score: number;

@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router";
 import Navbar from "~/components/navbar";
 import { usePuterStore } from "~/lib/puter";
 
-interface ResumeData {
+export interface ResumeData {
     id: string;
     resumePath: string;
     imagePath: string;
@@ -90,19 +90,24 @@ export default function Resume() {
             const parsedData: ResumeData = JSON.parse(data);
             setResumeData(parsedData);
 
-            // Load resume image if available
-            if (parsedData.imagePath) {
-                try {
-                    const puter = (window as any).puter;
-                    if (puter) {
-                        const imageBlob = await puter.fs.read(parsedData.imagePath);
-                        const imageUrl = URL.createObjectURL(imageBlob);
-                        setResumeImageUrl(imageUrl);
-                    }
-                } catch (imageError) {
-                    console.warn('Could not load resume image:', imageError);
+        // Load resume image if available
+        if (parsedData.imagePath) {
+            try {
+                console.log('Attempting to load image from path:', parsedData.imagePath);
+                console.log('Image path type:', typeof parsedData.imagePath);
+
+                // Use Zustand store instead of direct window access
+                const imageBlob = await fs.read(parsedData.imagePath);
+                if (imageBlob) {
+                    const imageUrl = URL.createObjectURL(imageBlob);
+                    setResumeImageUrl(imageUrl);
+                    console.log('Successfully loaded image');
                 }
+            } catch (imageError) {
+                console.error('Could not load resume image:', imageError);
+                console.error('Image path that failed:', parsedData.imagePath);
             }
+        }
 
         } catch (err) {
             console.error('Error loading resume data:', err);
@@ -127,7 +132,6 @@ export default function Resume() {
     if (loading) {
         return (
             <main className="bg-[url('/images/bg-main.svg')] bg-cover min-h-screen">
-                <Navbar />
                 <div className="main-section py-16">
                     <div className="flex items-center justify-center">
                         <div className="text-center">
@@ -143,7 +147,6 @@ export default function Resume() {
     if (error || !resumeData) {
         return (
             <main className="bg-[url('/images/bg-main.svg')] bg-cover min-h-screen">
-                <Navbar />
                 <div className="main-section py-16">
                     <div className="max-w-4xl mx-auto text-center">
                         <div className="bg-red-50 border border-red-200 rounded-lg p-8">
@@ -164,23 +167,21 @@ export default function Resume() {
 
     return (
         <main className="bg-[url('/images/bg-main.svg')] bg-cover min-h-screen">
-            <Navbar />
+            <div className="max-w-6xl mx-auto mb-8">
+                    <button
+                        onClick={() => navigate('/')}
+                        className="flex items-center gap-2 text-gray-600 hover:text-gray-800 text-left"
+                    >
+                        ← Back to Home
+                    </button>
+            </div>
             <div className="main-section py-16">
                 {/* Header */}
                 <div className="max-w-6xl mx-auto mb-8">
-                    <div className="flex items-center gap-4 mb-6">
-                        <button
-                            onClick={() => navigate('/')}
-                            className="flex items-center gap-2 text-gray-600 hover:text-gray-800"
-                        >
-                            ← Back to Home
-                        </button>
-                    </div>
+
                     <h1 className="text-3xl font-bold text-gray-800 mb-2">
                             Resume Analysis Results
                         </h1>
-                    
-                        
                         <div className="flex flex-wrap gap-4 text-sm text-gray-600">
                             <span><strong>Company:</strong> {resumeData?.companyName || 'Not specified'}</span>
                             <span><strong>Position:</strong> {resumeData?.jobTitle || 'Not specified'}</span>

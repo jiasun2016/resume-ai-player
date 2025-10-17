@@ -60,7 +60,7 @@ export default function FileUploader({ onFileChange, disabled = false }: FileUpl
           type="file"
           name="resume"
           required
-          accept=".pdf,.doc,.docx"
+          accept=".pdf"
           onChange={handleFileChange}
           disabled={disabled || !!file}
           className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer ${file ? 'pointer-events-none' : ''}`}
@@ -90,7 +90,7 @@ export default function FileUploader({ onFileChange, disabled = false }: FileUpl
                   Drag and drop your resume here, or click to select
                 </p>
                 <p className="text-xs text-gray-500">
-                  Supports PDF, DOC, DOCX files
+                  Supports PDF files (max 10MB each)
                 </p>
               </>
             )}
