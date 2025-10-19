@@ -8,6 +8,19 @@ export interface Resume {
     feedback: Feedback;
 }
 
+export interface FeedbackCategory {
+    key: string;
+    label: string;
+    score: number;
+    tips: {
+        type: "good" | "improve";
+        tip: string;
+        explanation?: string;
+    }[];
+    icon: string;
+    description: string;
+}
+
 export interface Feedback {
     overallScore: number;
     ATS: {

@@ -7,6 +7,17 @@ import { convertPdfToImage } from "~/lib/pdf2img";
 import { generateUUID } from "~/lib/utils";
 import { prepareInstructions } from "constance";
 
+// Add Resume interface for TypeScript
+interface Resume {
+    id: string;
+    resumePath: string;
+    imagePath: string;
+    companyName: string;
+    jobTitle: string;
+    jobDescription: string;
+    feedback: any;
+}
+
 export default function Upload() {
   const { auth, isLoading, fs, ai, kv } = usePuterStore();
     const navigate = useNavigate();

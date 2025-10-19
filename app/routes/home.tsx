@@ -1,10 +1,21 @@
 import type { Route } from "./+types/home";
-import Navbar from "~/components/Navbar";
-import ResumeCard from "~/components/ResumeCard";
+import Navbar from "~/components/navbar";
+import ResumeCard from "~/components/resumeCard";
 import DeleteConfirmationModal from "~/components/DeleteConfirmationModal";
 import {usePuterStore} from "~/lib/puter";
 import {Link, useNavigate} from "react-router";
 import {useEffect, useState} from "react";
+
+// Resume interface definition
+interface Resume {
+    id: string;
+    resumePath: string;
+    imagePath: string;
+    companyName: string;
+    jobTitle: string;
+    jobDescription: string;
+    feedback: any;
+}
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -84,7 +95,9 @@ export default function Home() {
     }
     setDeleteModal({ isOpen: false, type: 'single' });
   };
-
+  const handleUploadClick = () => {
+        window.location.href = '/upload';
+    };
   const performSingleDelete = async (id: string) => {
     try {
       setDeletingId(id);
@@ -105,10 +118,10 @@ export default function Home() {
         }
       }
 
-      if (resumeData.puterImagePath) {
+      if (resumeData.imagePath) {
         try {
-          await fs.delete(resumeData.puterImagePath);
-          console.log('Deleted resume image:', resumeData.puterImagePath);
+          await fs.delete(resumeData.imagePath);
+          console.log('Deleted resume image:', resumeData.imagePath);
         } catch (imageError) {
           console.warn('Failed to delete resume image:', imageError);
         }
@@ -169,10 +182,10 @@ export default function Home() {
             }
           }
 
-          if (resume.puterImagePath) {
+          if (resume.imagePath) {
             try {
-              await fs.delete(resume.puterImagePath);
-              console.log('Deleted resume image:', resume.puterImagePath);
+              await fs.delete(resume.imagePath);
+              console.log('Deleted resume image:', resume.imagePath);
             } catch (imageError) {
               console.warn('Failed to delete resume image:', imageError);
             }
@@ -228,16 +241,33 @@ export default function Home() {
     }
   };
 
-  return <main className="bg-[url('/images/bg-main.svg')] bg-cover">
+  return <main className="bg-[url('/images/bg-main.svg')] bg-cover min-h-screen relative">
     <Navbar />
 
     <section className="main-section">
       <div className="page-heading py-16">
-        <h1>Track Your Applications & Resume Ratings</h1>
+        <h1 className="text-5xl font-bold mb-6 animate-pulse">
+          🚀 Transform Your Career Journey
+        </h1>
         {!loadingResumes && resumes?.length === 0 ? (
-            <h2>No resumes found. Upload your first resume to get feedback.</h2>
+            <div className="text-center">
+              <h2 className="text-2xl font-semibold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-600">
+                Ready to Land Your Dream Job? ✨
+              </h2>
+              <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+                Get AI-powered insights that will skyrocket your resume to the top of the pile!
+                Our advanced analysis helps you stand out from the competition.
+              </p>
+            </div>
         ): (
-          <h2>Review your submissions and check AI-powered feedback.</h2>
+          <div className="text-center">
+            <h2 className="text-2xl font-semibold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
+              Your Path to Success Starts Here! 🌟
+            </h2>
+            <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">
+              Track your progress, get personalized feedback, and watch your career soar!
+            </p>
+          </div>
         )}
       </div>
       {loadingResumes && (
@@ -280,10 +310,42 @@ export default function Home() {
         </>
       )}
     {!loadingResumes && resumes?.length === 0 && (
-          <div className="flex flex-col items-center justify-center mt-10 gap-4">
-            <Link to="/upload" className="primary-button w-fit text-xl font-semibold">
-              Upload Resume
-            </Link>
+          <div className="flex flex-col items-center justify-center mt-10 gap-6">
+            <div className="text-center mb-8">
+              <div className="text-6xl mb-4 animate-bounce">🎯</div>
+              <p className="text-xl text-gray-700 font-medium">
+                Your journey to career success begins now!
+              </p>
+            </div>
+
+            <button
+                onClick={handleUploadClick}
+                className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-lg rounded-full shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 transition-all duration-300 animate-pulse hover:animate-none">
+              <span className="flex items-center gap-3">
+                <span className="group-hover:animate-spin">🚀</span>
+                <span>Start Your Success Story</span>
+                <span className="group-hover:translate-x-1 transition-transform">→</span>
+              </span>
+              <div className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+            </button>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 max-w-4xl mx-auto">
+              <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                <div className="text-3xl mb-3">🎨</div>
+                <h3 className="font-bold text-gray-800 mb-2">AI-Powered Analysis</h3>
+                <p className="text-sm text-gray-600">Get intelligent feedback that identifies your resume's strengths and improvement areas</p>
+              </div>
+              <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                <div className="text-3xl mb-3">⚡</div>
+                <h3 className="font-bold text-gray-800 mb-2">Instant Results</h3>
+                <p className="text-sm text-gray-600">Receive comprehensive feedback in seconds, not hours</p>
+              </div>
+              <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
+                <div className="text-3xl mb-3">🏆</div>
+                <h3 className="font-bold text-gray-800 mb-2">Career Growth</h3>
+                <p className="text-sm text-gray-600">Transform your resume into a powerful career advancement tool</p>
+              </div>
+            </div>
           </div>
       )}
 

@@ -14,8 +14,17 @@ const Auth = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if(auth.isAuthenticated) navigate(next);
-    }, [auth.isAuthenticated, next])
+        if(auth.isAuthenticated) {
+            // Redirect to specific page if specified, otherwise go to home
+            navigate(next || '/');
+        }
+    }, [auth.isAuthenticated, next, navigate])
+
+    // Force re-render when component mounts to ensure auth state is current
+    useEffect(() => {
+        // Refresh auth status when component mounts
+        auth.checkAuthStatus();
+    }, []);
 
     return (
         <main className="bg-[url('/images/bg-auth.svg')] bg-cover min-h-screen flex items-center justify-center">
