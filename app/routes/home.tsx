@@ -25,7 +25,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function Home() {
-  const { auth, kv, fs } = usePuterStore();
+  const { auth, kv, fs, isLoading } = usePuterStore();
   const navigate = useNavigate();
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [loadingResumes, setLoadingResumes] = useState(false);
@@ -42,35 +42,54 @@ export default function Home() {
   const [deleteSuccess, setDeleteSuccess] = useState(false);
 
   useEffect(() => {
-    if(!auth.isAuthenticated) navigate('/auth?next=/');
-  }, [auth.isAuthenticated])
+    if(!auth.isAuthenticated) {
+      // Check if user is actually signed out (not just loading)
+      if (!isLoading) {
+        navigate('/auth?next=/');
+      }
+    }
+  }, [auth.isAuthenticated, isLoading, navigate])
 
   useEffect(() => {
     const loadResumes = async () => {
+      // Only load resumes if user is authenticated
+      if (!auth.isAuthenticated) {
+        console.log('User not authenticated, skipping resume load');
+        setResumes([]);
+        setLoadingResumes(false);
+        return;
+      }
+
       setLoadingResumes(true);
 
-      const resumes = (await kv.list('resume:*', true)) as KVItem[];
+      try {
+        const resumes = (await kv.list('resume:*', true)) as KVItem[];
 
-      const parsedResumes = resumes?.map((resume) => {
-          try {
-              // Skip empty or invalid entries
-              if (!resume.value || resume.value.trim() === '') {
-                  console.warn('Skipping empty resume entry:', resume.key);
-                  return null;
-              }
-              return JSON.parse(resume.value) as Resume;
-          } catch (parseError) {
-              console.warn('Failed to parse resume data for key:', resume.key, parseError);
-              return null;
-          }
-      }).filter((resume): resume is Resume => resume !== null) || [];
+        const parsedResumes = resumes?.map((resume) => {
+            try {
+                // Skip empty or invalid entries
+                if (!resume.value || resume.value.trim() === '') {
+                    console.warn('Skipping empty resume entry:', resume.key);
+                    return null;
+                }
+                return JSON.parse(resume.value) as Resume;
+            } catch (parseError) {
+                console.warn('Failed to parse resume data for key:', resume.key, parseError);
+                return null;
+            }
+        }).filter((resume): resume is Resume => resume !== null) || [];
 
-      setResumes(parsedResumes);
+        setResumes(parsedResumes);
+      } catch (error) {
+        console.error('Error loading resumes:', error);
+        setResumes([]);
+      }
+
       setLoadingResumes(false);
     }
 
     loadResumes()
-  }, []);
+  }, [auth.isAuthenticated, kv]);
 
   const handleDeleteResume = (id: string) => {
     const resumeData = resumes.find(r => r.id === id);
@@ -95,9 +114,6 @@ export default function Home() {
     }
     setDeleteModal({ isOpen: false, type: 'single' });
   };
-  const handleUploadClick = () => {
-        window.location.href = '/upload';
-    };
   const performSingleDelete = async (id: string) => {
     try {
       setDeletingId(id);
@@ -318,16 +334,16 @@ export default function Home() {
               </p>
             </div>
 
-            <button
-                onClick={handleUploadClick}
-                className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-lg rounded-full shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 transition-all duration-300 animate-pulse hover:animate-none">
-              <span className="flex items-center gap-3">
+            <Link
+                to="/upload"
+                className="group relative px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-lg rounded-full shadow-2xl hover:shadow-purple-500/25 transform hover:scale-105 transition-all duration-300 animate-pulse hover:animate-none inline-block text-center">
+              <span className="flex items-center gap-3 justify-center">
                 <span className="group-hover:animate-spin">🚀</span>
                 <span>Start Your Success Story</span>
                 <span className="group-hover:translate-x-1 transition-transform">→</span>
               </span>
               <div className="absolute inset-0 rounded-full bg-gradient-to-r from-purple-400 to-pink-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-            </button>
+            </Link>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8 max-w-4xl mx-auto">
               <div className="text-center p-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">

@@ -106,28 +106,25 @@ export default function Upload() {
       console.error('No file selected');
       return;
     }
-    const formData = new FormData(e.currentTarget);
-    formData.append('resume', file);
+
     // Extract individual form fields
+    const formData = new FormData(e.currentTarget);
     const companyName = formData.get('companyName') as string;
     const jobTitle = formData.get('jobTitle') as string;
     const jobDescription = formData.get('jobDescription') as string;
-    const resumeFile = formData.get('resume') as File;
 
-    // Console log all form data
     console.log('=== Form Submission Data ===');
     console.log('Company Name:', companyName);
     console.log('Job Title:', jobTitle);
     console.log('Job Description:', jobDescription);
-    console.log('Resume File:', resumeFile ? {
-      name: resumeFile.name,
-      size: resumeFile.size,
-      type: resumeFile.type
+    console.log('Resume File:', file ? {
+      name: file.name,
+      size: file.size,
+      type: file.type
     } : 'No file selected');
     console.log('===========================');
+
     handleAnalyze({ companyName, jobTitle, jobDescription, file });
-    // You can add your actual form submission logic here
-    // For now, just log the data as requested
   };
 
   return (
@@ -137,7 +134,7 @@ export default function Upload() {
         <div className="page-heading py-16">
           <h1>Smart feedback for your dream job</h1>
         </div>
-        <form onSubmit={handleSubmit} encType="multipart/form-data" className="flex flex-col items-start gap-8 w-full">
+        <form onSubmit={handleSubmit} className="flex flex-col items-start gap-8 w-full">
           {/* Job Information Section */}
           <div className="flex flex-col gap-8 w-full">
             {isProcessing ? (
@@ -197,7 +194,7 @@ export default function Upload() {
 
                 <div className="form-div">
                   <label htmlFor="uploader">Upload Resume</label>
-                  <FileUploader onFileChange={setFile} disabled={isProcessing} />
+                  <FileUploader onFileSelect={setFile} disabled={isProcessing} />
                 </div>
 
               </div>

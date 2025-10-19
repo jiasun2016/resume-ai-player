@@ -1,87 +1,110 @@
-# Welcome to React Router!
+# 🚀 Resume AI Player
 
-A modern, production-ready template for building full-stack React applications using React Router.
+An intelligent resume analysis application powered by AI that provides ATS scoring, improvement tips, and personalized feedback to help you land your dream job.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+![Live Demo](https://img.shields.io/badge/Live%20Demo-🚀-brightgreen) ![React](https://img.shields.io/badge/React-19.1.1-blue) ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.13-38B2AC) ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.2-3178C6) ![Puter.js](https://img.shields.io/badge/Puter.js-2.0-FF6B6B)
 
-## Features
+## 🌟 Try It Now!
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+**🎯 Live Demo:** [https://puter.com/app/ai-resume-player](https://puter.com/app/ai-resume-player)
 
-## Getting Started
+No installation required! Click the link above to start analyzing your resume with AI-powered feedback.
 
-### Installation
+## ✨ Features
 
-Install the dependencies:
+- 🤖 **AI-Powered Analysis** - Advanced resume evaluation using multiple AI models
+- 📊 **ATS Scoring** - Get detailed ATS compatibility scores and suggestions
+- 📝 **Personalized Feedback** - Tailored improvement tips for your specific resume
+- 🎯 **Job Matching** - Analyze resumes against specific job descriptions
+- 💾 **Cloud Storage** - Secure file storage and analysis history
+- 🔐 **Authentication** - Secure user authentication via Puter.js
+- 📱 **Responsive Design** - Beautiful UI that works on all devices
+- ⚡ **Real-time Processing** - Fast PDF analysis and feedback generation
 
-```bash
-npm install
-```
+## 🛠️ Tech Stack
 
-### Development
+- **Frontend**: React 19.1.1 with TypeScript
+- **Routing**: React Router 7.9.2 (SPA Mode)
+- **Styling**: TailwindCSS 4.1.13
+- **State Management**: Zustand 5.0.8
+- **PDF Processing**: PDF.js with custom image conversion
+- **AI Integration**: Puter.js AI services
+- **File Handling**: Puter.js File System API
+- **Authentication**: Puter.js Auth API
+- **Deployment**: Puter.com cloud platform
 
-Start the development server with HMR:
+## 📖 Usage Guide
 
-```bash
-npm run dev
-```
+### 1. Authentication
+- Click "Account" in the navbar to sign in
+- Use your Puter.com account for authentication
+- All resume data is securely stored in your Puter cloud
 
-Your application will be available at `http://localhost:8000/`.
+### 2. Upload Resume
+- Click "Upload Resume" in the navbar
+- Fill in company name and job title
+- Paste the job description
+- Upload your PDF resume file
+- Click "Analyze Resume" to start AI processing
 
-## Building for Production
+### 3. View Results
+- **ATS Score**: Overall compatibility with ATS systems
+- **Detailed Feedback**: Specific improvement suggestions
+- **Visual Analysis**: PDF preview with highlighted areas
+- **Actionable Tips**: Concrete steps to improve your resume
 
-Create a production build:
+### 4. Manage Resumes
+- View all analyzed resumes on the home page
+- Delete individual resumes or clear all data
+- Each resume is stored securely in your Puter cloud
 
-```bash
-npm run build
-```
+## 🏗️ Architecture
 
-## Deployment
-
-### Docker Deployment
-
-To build and run using Docker:
-
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
+### Client-Side Only Architecture
+This application uses a **client-side only** architecture powered by Puter.js:
 
 ```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
+┌─────────────────┐    ┌──────────────────┐
+│   React SPA     │───▶│   Puter.js API   │
+│   (Your App)    │    │   (Cloud Services) │
+└─────────────────┘    └──────────────────┘
+                              │
+                              ▼
+                       ┌──────────────────┐
+                       │   - File Storage │
+                       │   - AI Processing│
+                       │   - Authentication│
+                       │   - Key-Value DB │
+                       └──────────────────┘
 ```
 
-## Styling
+**No server required!** Puter.js handles all backend functionality through their cloud platform.
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
+### Project Structure
+
+```
+resume-ai-player/
+├── app/                    # React Router app directory
+│   ├── components/         # Reusable UI components
+│   ├── routes/            # Page components and routes
+│   ├── lib/               # Utilities and configurations
+│   └── api/               # API route handlers (removed for SPA)
+├── public/                # Static assets
+├── build/                 # Production build output
+└── package.json           # Dependencies and scripts
+```
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 🙏 Acknowledgments
+
+- **Puter.js** for providing excellent cloud infrastructure
+- **React Router** for the amazing routing framework
+- **TailwindCSS** for the utility-first CSS framework
+- **OpenAI & Anthropic** for AI model access through Puter
 
 ---
 
-Built with ❤️ using React Router.
+**Made with ❤️ for job seekers everywhere!** 🎯

@@ -2,11 +2,11 @@ import { useState } from "react";
 import { formatSize } from "~/lib/utils";
 
 interface FileUploaderProps {
-  onFileChange: (file: File | null) => void;
+  onFileSelect: (file: File | null) => void;
   disabled?: boolean;
 }
 
-export default function FileUploader({ onFileChange, disabled = false }: FileUploaderProps) {
+export default function FileUploader({ onFileSelect, disabled = false }: FileUploaderProps) {
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const maxFileSize = 20 * 1024 * 1024; // 20MB in bytes
@@ -27,7 +27,7 @@ export default function FileUploader({ onFileChange, disabled = false }: FileUpl
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const selectedFile = e.dataTransfer.files[0];
       setFile(selectedFile);
-      onFileChange(selectedFile);
+      onFileSelect(selectedFile);
     }
   };
 
@@ -35,13 +35,13 @@ export default function FileUploader({ onFileChange, disabled = false }: FileUpl
     if (e.target.files && e.target.files[0]) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
-      onFileChange(selectedFile);
+      onFileSelect(selectedFile);
     }
   };
 
   const handleRemoveFile = () => {
     setFile(null);
-    onFileChange(null);
+    onFileSelect(null);
   };
 
   return (
