@@ -6,7 +6,7 @@ An intelligent resume analysis application powered by AI that provides ATS scori
 
 ## 🌟 Try It Now!
 
-**🎯 Live Demo:** [https://puter.com/app/ai-resume-player](https://puter.com/app/ai-resume-player)
+**🎯 Live Demo:** [https://ai-resume-player-69t85.puter.site/](https://ai-resume-player-69t85.puter.site/)
 
 No installation required! Click the link above to start analyzing your resume with AI-powered feedback.
 
